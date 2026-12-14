@@ -6,11 +6,11 @@ Ye system har roz aapke GBP Content Master File ke 30-day calendar se agla post 
 
 | Time (IST) | Kya hota hai |
 |---|---|
-| **7:00 PM** (ek din pehle) | Kal ka draft banta hai: caption, branded image, button. Ye Telegram pe aata hai (aur GitHub pe ek *Issue* mein save hota hai). |
+| **9:00 AM** | Aaj ka draft banta hai: caption, branded image, button. Ye Telegram pe aata hai (aur GitHub pe ek *Issue* mein save hota hai). |
 | Kabhi bhi | **Telegram pe image + caption aata hai. ✅ Approve button dabayein.** (`ok`/`skip` type karna, ya GitHub issue pe `approve` comment bhi chalta hai.) Caption badalna ho to ✏️ button se GitHub pe edit karein. |
 | **11:00 AM** | Approved post dono locations pe publish ho jata hai, aur Telegram pe "posted ✅" aata hai. |
-| 11 AM ke baad approve kiya | Turant post ho jata hai. |
-| Approve nahi kiya | Shaam 7 baje draft expire ho jata hai. Wo topic agle din fir aata hai, koi topic chhoot-ta nahi. |
+| 11 AM ke baad approve kiya | 20 minute ke andar post ho jata hai. |
+| Approve nahi kiya | Agli subah 9 baje draft expire ho jata hai. Wo topic agle din fir aata hai, koi topic chhoot-ta nahi. |
 
 **Commands** (Telegram buttons, Telegram pe type karke, ya GitHub issue comment):
 - `approve` / `ok` / `yes` / `haan` → post karo
@@ -91,7 +91,7 @@ Bas, ab posts automatic jaayengi.
 
 - **Caption / topics:** `content/calendar.json`. 30 din ke baad calendar fir Day 1 se shuru hota hai, isliye naya mahina shuru hone se pehle calendar update kar dein.
 - **Apni image (AI ya real photo):** `images/custom/day-05.jpg` (day number ke hisaab se) upload karein. Ye branded image ki jagah use hogi. 1200×900 ya 1:1 size, 5 MB se kam.
-- **Time badalna:** `config.json` → `publish_time`, **aur** `.github/workflows/publish.yml` mein cron (UTC mein hota hai: 11:00 IST = `30 5`). Draft time `draft.yml` mein hai (`30 13` = 7 PM IST).
+- **Time badalna:** `config.json` → `publish_time`, **aur** `.github/workflows/publish.yml` mein cron (UTC mein hota hai: 11:00 IST = `30 5`). Draft time `draft.yml` mein hai (`30 3` = 9 AM IST).
 - **Koi din skip karna hai:** `config.json` mein `"skip_weekdays": ["Sunday"]`.
 - **Button:** har post mein `action` (`LEARN_MORE`, `BOOK`, `CALL`) aur `url`.
 

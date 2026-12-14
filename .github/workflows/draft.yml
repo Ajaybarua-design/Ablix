@@ -2,11 +2,11 @@ name: Prepare daily GBP draft
 
 on:
   schedule:
-    - cron: "30 13 * * *"   # 7:00 PM IST, prepares the next day's draft
+    - cron: "30 3 * * *"    # 9:00 AM IST, prepares today's draft
   workflow_dispatch:
     inputs:
       date:
-        description: "Post date (YYYY-MM-DD). Blank = tomorrow"
+        description: "Post date (YYYY-MM-DD). Blank = today"
         required: false
       force:
         description: "Create even if config.json skips that weekday (normally not needed)"

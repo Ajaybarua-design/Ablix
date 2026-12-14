@@ -1,13 +1,12 @@
 """Create the next post draft as a GitHub issue and notify for approval.
 
-Runs every evening (see .github/workflows/draft.yml) for the next day.
+Runs every morning at 9:00 AM IST (see .github/workflows/draft.yml) for the same day.
 Usage: python scripts/prepare_draft.py [--date YYYY-MM-DD] [--force]
 """
 import argparse
 import os
 import subprocess
 import sys
-from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,11 +40,11 @@ def notify_draft(gh, issue, meta, post):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", help="post date YYYY-MM-DD (default: tomorrow)")
+    ap.add_argument("--date", help="post date YYYY-MM-DD (default: today)")
     ap.add_argument("--force", action="store_true", help="create even on a skip weekday")
     args = ap.parse_args()
 
-    target = args.date or (now_local() + timedelta(days=1)).strftime("%Y-%m-%d")
+    target = args.date or now_local().strftime("%Y-%m-%d")
     if is_skip_day(target) and not args.force:
         print(f"{target} is a skip day; nothing to do.")
         return
@@ -61,6 +60,10 @@ def main():
             print(f"Draft for {target} already exists: #{issue['number']}")
             if "notified" not in names:
                 notify_draft(gh, issue, meta, post_for_day(meta["day"]))
+            elif LABEL_APPROVED not in names:
+                telegram.send_text(f"⏰ Aaj ({target}) ka post approval ke liye pending hai: "
+                                   f"{post_for_day(meta['day'])['topic']}\n"
+                                   "Upar wale draft message mein ✅ Approve dabayein.")
             return
         if meta["date"] < target and LABEL_APPROVED not in names and LABEL_PUBLISHED not in names:
             gh.comment(issue["number"], "⏰ Approve नहीं हुआ, इसलिए यह draft expire हो गया। यह topic अगले draft में फिर आएगा।")
