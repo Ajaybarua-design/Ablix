@@ -1,0 +1,20 @@
+{
+  "timezone": "Asia/Kolkata",
+  "publish_time": "11:00",
+  "skip_weekdays": [],
+  "language_code": "en-IN",
+  "contact_phone": "+91 62689 16547",
+  "approver_logins": [],
+  "locations": [
+    {
+      "name": "Bangalore",
+      "account_id": "",
+      "location_id": ""
+    },
+    {
+      "name": "Raipur",
+      "account_id": "",
+      "location_id": ""
+    }
+  ]
+}
