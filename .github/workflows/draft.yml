@@ -9,7 +9,7 @@ on:
         description: "Post date (YYYY-MM-DD). Blank = tomorrow"
         required: false
       force:
-        description: "Create even on a skip day (Sunday)"
+        description: "Create even if config.json skips that weekday (normally not needed)"
         type: boolean
         default: false
 
