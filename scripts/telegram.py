@@ -11,12 +11,33 @@ import requests
 API = "https://api.telegram.org/bot{token}/{method}"
 
 
+def _token() -> str:
+    tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip().strip('"').strip()
+    if tok.lower().startswith("bot") and ":" in tok:
+        tok = tok[3:]  # pasted with the 'bot' prefix from the API URL
+    return tok
+
+
+def _chat() -> str:
+    return os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip()
+
+
 def configured() -> bool:
-    return bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
+    return bool(_token() and _chat())
+
+
+def check():
+    """Raise a clear error if the bot token is wrong."""
+    try:
+        _call("getMe")
+    except RuntimeError as e:
+        raise RuntimeError(
+            "Telegram bot token galat hai (TELEGRAM_BOT_TOKEN secret dobara check karein: "
+            "sirf BotFather wala token, jaise 123456789:AAH..., bina space ke). " + str(e)) from None
 
 
 def _call(method, **payload):
-    r = requests.post(API.format(token=os.environ["TELEGRAM_BOT_TOKEN"], method=method),
+    r = requests.post(API.format(token=_token(), method=method),
                       json=payload, timeout=40)
     data = r.json()
     if not data.get("ok"):
@@ -28,7 +49,7 @@ def send_text(text: str):
     if not configured():
         return
     try:
-        _call("sendMessage", chat_id=os.environ["TELEGRAM_CHAT_ID"], text=text[:4000],
+        _call("sendMessage", chat_id=_chat(), text=text[:4000],
               disable_web_page_preview=True)
     except Exception as e:  # never fail a run because of a notification
         print("Telegram failed:", e)
@@ -38,7 +59,7 @@ def send_draft(issue_number: int, image_url: str, header: str, caption: str, edi
     """Photo + short header, then the full caption with Approve / Skip buttons."""
     if not configured():
         return False
-    chat = os.environ["TELEGRAM_CHAT_ID"]
+    chat = _chat()
     buttons = {"inline_keyboard": [
         [{"text": "✅ Approve", "callback_data": f"approve:{issue_number}"},
          {"text": "⏭️ Skip", "callback_data": f"skip:{issue_number}"}],
@@ -62,7 +83,7 @@ def fetch_actions():
     """
     if not configured():
         return []
-    chat = str(os.environ["TELEGRAM_CHAT_ID"])
+    chat = str(_chat())
     updates = _call("getUpdates", timeout=0, allowed_updates=["message", "callback_query"])
     out = []
     for u in updates:

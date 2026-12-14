@@ -22,6 +22,23 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def notify_draft(gh, issue, meta, post):
+    header = (f"🗓️ GBP draft: {meta['date']} ({meta['weekday']}) · Day {meta['day']}\n"
+              f"📌 {post['topic']}\n"
+              f"⏰ {CONFIG.get('publish_time')} IST · Bangalore + Raipur\n"
+              f"🔘 Button: {post['action']}")
+    caption = parse_issue_body(issue["body"])[1]
+    notify.email(f"GBP draft {meta['date']}: {post['topic']}",
+                 f"{header}\n\n{caption}\n\nApprove: {issue['html_url']}")
+    if not telegram.configured():
+        print("Telegram not configured; approve on GitHub:", issue["html_url"])
+        return
+    telegram.check()
+    telegram.send_draft(issue["number"], meta["image_url"], header, caption, issue["html_url"])
+    gh.add_labels(issue["number"], ["notified"])
+    print("Draft sent on Telegram")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="post date YYYY-MM-DD (default: tomorrow)")
@@ -42,6 +59,8 @@ def main():
         names = {l["name"] for l in issue["labels"]}
         if meta["date"] == target:
             print(f"Draft for {target} already exists: #{issue['number']}")
+            if "notified" not in names:
+                notify_draft(gh, issue, meta, post_for_day(meta["day"]))
             return
         if meta["date"] < target and LABEL_APPROVED not in names and LABEL_PUBLISHED not in names:
             gh.comment(issue["number"], "⏰ Approve नहीं हुआ, इसलिए यह draft expire हो गया। यह topic अगले draft में फिर आएगा।")
@@ -76,15 +95,7 @@ def main():
     issue = gh.create_issue(title, build_issue_body(meta, post, image_url), [LABEL_DRAFT])
     print("Created", issue["html_url"])
 
-    header = (f"🗓️ GBP draft: {target} ({meta['weekday']}) · Day {day}\n"
-              f"📌 {post['topic']}\n"
-              f"⏰ {CONFIG.get('publish_time')} IST · Bangalore + Raipur\n"
-              f"🔘 Button: {post['action']}")
-    sent = telegram.send_draft(issue["number"], image_url, header, post["caption"], issue["html_url"])
-    notify.email(f"GBP draft {target}: {post['topic']}",
-                 f"{header}\n\n{post['caption']}\n\nApprove: {issue['html_url']}")
-    if not sent:
-        print("Telegram not configured; approve on GitHub:", issue["html_url"])
+    notify_draft(gh, issue, meta, post)
 
 if __name__ == "__main__":
     main()
