@@ -21,6 +21,7 @@ BG = (247, 250, 252)
 PILLAR_COLOURS = {"AI": GREEN, "ERP": BLUE, "Digital": (0, 137, 150)}
 FONTS = ROOT / "assets" / "fonts"
 LOGO = ROOT / "assets" / "ablix-logo.png"
+FOUNDER = ROOT / "assets" / "founder.jpg"
 TAGLINE = "Automate Your Business. Control Your Numbers. Grow Faster."
 
 
@@ -86,6 +87,28 @@ def render(day: int, out: Path) -> Path:
         x = pad + d.textlength("ABLIX ", font=font("Bold", 44))
         d.text((x, 62), "CONSULTING", font=font("Bold", 44), fill=GREEN)
         d.text((pad, 116), "AI & ERP Business Architect", font=font("Medium", 22), fill=MUTED)
+
+    # founder badge (top-right): round photo + name
+    if FOUNDER.exists() and CONFIG.get("founder_name"):
+        size = 124
+        photo = Image.open(FOUNDER).convert("RGB").resize((size, size), Image.LANCZOS)
+        mask = Image.new("L", (size * 4, size * 4), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+        mask = mask.resize((size, size), Image.LANCZOS)
+        cx, cy = W - pad - size // 2, 46 + size // 2
+        ring = 7
+        ring_img = gradient(size + 2 * ring, size + 2 * ring, BLUE, GREEN)
+        ring_mask = Image.new("L", (ring_img.width * 4,) * 2, 0)
+        ImageDraw.Draw(ring_mask).ellipse((0, 0, ring_img.width * 4 - 1, ring_img.width * 4 - 1), fill=255)
+        ring_mask = ring_mask.resize(ring_img.size, Image.LANCZOS)
+        img.paste(ring_img, (cx - size // 2 - ring, cy - size // 2 - ring), ring_mask)
+        d.ellipse((cx - size // 2 - 3, cy - size // 2 - 3, cx + size // 2 + 3, cy + size // 2 + 3), fill="white")
+        img.paste(photo, (cx - size // 2, cy - size // 2), mask)
+        nf, tf = font("Bold", 28), font("Medium", 19)
+        name, title = CONFIG["founder_name"], CONFIG.get("founder_title", "")
+        right = cx - size // 2 - ring - 18
+        d.text((right - d.textlength(name, font=nf), cy - 30), name, font=nf, fill=NAVY)
+        d.text((right - d.textlength(title, font=tf), cy + 6), title, font=tf, fill=MUTED)
 
     # pillar pill
     key = next((k for k in PILLAR_COLOURS if post["pillar"].startswith(k)), None)
