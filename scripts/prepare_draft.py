@@ -60,10 +60,6 @@ def main():
             print(f"Draft for {target} already exists: #{issue['number']}")
             if "notified" not in names:
                 notify_draft(gh, issue, meta, post_for_day(meta["day"]))
-            elif LABEL_APPROVED not in names:
-                telegram.send_text(f"⏰ Aaj ({target}) ka post approval ke liye pending hai: "
-                                   f"{post_for_day(meta['day'])['topic']}\n"
-                                   "Upar wale draft message mein ✅ Approve dabayein.")
             return
         if meta["date"] < target and LABEL_APPROVED not in names and LABEL_PUBLISHED not in names:
             gh.comment(issue["number"], "⏰ Approve नहीं हुआ, इसलिए यह draft expire हो गया। यह topic अगले draft में फिर आएगा।")

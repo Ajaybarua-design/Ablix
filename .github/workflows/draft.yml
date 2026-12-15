@@ -2,7 +2,12 @@ name: Prepare daily GBP draft
 
 on:
   schedule:
-    - cron: "30 3 * * *"    # 9:00 AM IST, prepares today's draft
+    # 9:00 AM IST, prepares today's draft. GitHub sometimes delays or drops
+    # scheduled runs, so extra (harmless, idempotent) runs are added as backup.
+    - cron: "30 3 * * *"
+    - cron: "40 3 * * *"
+    - cron: "55 3 * * *"
+    - cron: "10 4 * * *"
   workflow_dispatch:
     inputs:
       date:

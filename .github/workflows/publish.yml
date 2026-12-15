@@ -3,7 +3,9 @@ name: Approve & publish GBP post
 on:
   schedule:
     - cron: "30 5 * * *"    # 11:00 AM IST: publish
-    - cron: "*/20 * * * *"  # every 20 min: read Telegram Approve/Skip taps
+    - cron: "35 5 * * *"    # backups in case GitHub delays the 11:00 run
+    - cron: "45 5 * * *"
+    - cron: "*/10 3-14 * * *"  # every 10 min, 8:30 AM-8:30 PM IST: read Telegram taps
   issue_comment:
     types: [created]
   workflow_dispatch:
