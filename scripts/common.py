@@ -126,7 +126,7 @@ def build_issue_body(meta: dict, post: dict, image_url: str) -> str:
 
 ---
 **Approve करने के लिए:** Telegram में ✅ Approve दबाएँ (या यहाँ `approve` comment करें)
-**आज post नहीं करना:** `skip` (यह topic अगली बार आएगा)
+**आज post नहीं करना:** `skip` (कल नया topic आएगा)
 """
 
 

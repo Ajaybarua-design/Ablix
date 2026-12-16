@@ -62,16 +62,25 @@ def main():
                 notify_draft(gh, issue, meta, post_for_day(meta["day"]))
             return
         if meta["date"] < target and LABEL_APPROVED not in names and LABEL_PUBLISHED not in names:
-            gh.comment(issue["number"], "⏰ Approve नहीं हुआ, इसलिए यह draft expire हो गया। यह topic अगले draft में फिर आएगा।")
+            gh.comment(issue["number"], "⏰ Approve नहीं हुआ, इसलिए यह draft expire हो गया। अगला draft नए topic के साथ आएगा।")
             gh.add_labels(issue["number"], [LABEL_EXPIRED])
             gh.close(issue["number"], "not_planned")
             continue
         if LABEL_PUBLISHED not in names:
             open_drafts.append(issue)
 
-    published = len(gh.issues("all", LABEL_PUBLISHED))
-    seq = published + len(open_drafts) + 1
-    day = (seq - 1) % 30 + 1
+    # Move to the next topic every day, whether or not the previous draft was
+    # approved, so a fresh post arrives daily (posting is manual for now).
+    last = None
+    for issue in gh.issues("all", LABEL_DRAFT):
+        try:
+            meta, _ = parse_issue_body(issue["body"])
+        except Exception:
+            continue
+        if meta.get("date", "") < target and (last is None or (meta["date"], meta.get("seq", 0)) > (last["date"], last.get("seq", 0))):
+            last = meta
+    seq = (last.get("seq", last["day"]) + 1) if last else 1
+    day = (last["day"] % 30 + 1) if last else 1
     post = post_for_day(day)
 
     # render + commit image so Google can fetch it from a public URL
